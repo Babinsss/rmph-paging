@@ -26528,3 +26528,43 @@ INFO:     192.168.1.39:0 - "WebSocket /ws/dashboard" [accepted]
 INFO:     connection open
 INFO:     192.168.1.39:0 - "WebSocket /ws/dashboard" [accepted]
 INFO:     connection open
+INFO:     Started server process [15236]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8085 (Press CTRL+C to quit)
+INFO:     192.168.1.180:0 - "WebSocket /ws/dashboard" [accepted]
+INFO:     connection open
+INFO:     192.168.1.39:0 - "WebSocket /ws/dashboard" [accepted]
+INFO:     connection open
+INFO:     192.168.1.167:0 - "WebSocket /ws/dashboard" [accepted]
+INFO:     connection open
+INFO:     192.168.1.39:0 - "WebSocket /ws/receiver?token=rmph-paging-39-secret&hostname=csr1win10&device_name=Speakers+%28Realtek+High+Definition+Audio%29+%5BWindows+DirectSound%5D" [accepted]
+INFO:     connection open
+INFO:     192.168.1.39:0 - "WebSocket /ws/dashboard" [accepted]
+INFO:     connection open
+INFO:     192.168.1.39:0 - "WebSocket /ws/dashboard" [accepted]
+INFO:     connection open
+INFO:     192.168.1.39:0 - "WebSocket /ws/dashboard" [accepted]
+INFO:     connection open
+INFO:     192.168.1.119:0 - "WebSocket /ws/dashboard" [accepted]
+INFO:     connection open
+INFO:     192.168.1.39:0 - "WebSocket /ws/dashboard" [accepted]
+INFO:     connection open
+INFO:     192.168.1.39:0 - "WebSocket /ws/dashboard" [accepted]
+INFO:     connection open
+INFO:     192.168.1.119:0 - "WebSocket /ws/dashboard" [accepted]
+INFO:     connection open
+INFO:     192.168.1.39:0 - "WebSocket /ws/dashboard" [accepted]
+INFO:     connection open
+INFO:     192.168.1.39:0 - "WebSocket /ws/dashboard" [accepted]
+INFO:     connection open
+INFO:     192.168.1.39:0 - "WebSocket /ws/receiver?token=rmph-paging-39-secret&hostname=csr1win10&device_name=Speakers+%28Realtek+High+Definition+Audio%29+%5BWindows+DirectSound%5D" [accepted]
+INFO:     connection open
+INFO:     192.168.1.39:0 - "WebSocket /ws/dashboard" [accepted]
+INFO:     connection open
+INFO:     192.168.1.119:0 - "WebSocket /ws/dashboard" [accepted]
+INFO:     connection open
+INFO:     192.168.1.39:0 - "WebSocket /ws/dashboard" [accepted]
+INFO:     connection open
+INFO:     192.168.1.39:0 - "WebSocket /ws/dashboard" [accepted]
+INFO:     connection open
