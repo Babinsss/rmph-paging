@@ -1,0 +1,7 @@
+{
+  "files": ["server/static/index.html"],
+  "exclude": ["public/**"],
+  "insertBefore": "</body>",
+  "commentSyntax": "html",
+  "cspChecked": true
+}

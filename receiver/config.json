@@ -1,0 +1,7 @@
+{
+  "server_url": "http://rmph-paging.rmph",
+  "token": "rmph-paging-39-secret",
+  "device_name": "",
+  "default_volume": 85,
+  "cache_dir": "audio_cache"
+}

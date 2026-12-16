@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Redirecting to RMPH Paging Console...</title>
+  <script>
+    const target = `${location.protocol === "https:" ? "http:" : location.protocol}//${location.hostname}:8085/`;
+    location.replace(target);
+  </script>
+</head>
+<body>
+  <p>Redirecting to <a id="link" href="http://192.168.1.250:8085/">http://192.168.1.250:8085/</a>...</p>
+  <script>
+    document.getElementById("link").href = `${location.protocol === "https:" ? "http:" : location.protocol}//${location.hostname}:8085/`;
+  </script>
+</body>
+</html>

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>RMPH LAN Paging Console</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="command-bar">
+    <div class="command-bar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">PA</div>
+        <div class="brand-text">
+          <h1>RMPH LAN Paging Console</h1>
+          <p class="subtitle">
+            <span>Library: <code>E:\PAGING</code></span>
+            <span class="sep" aria-hidden="true">/</span>
+            <span>PA Target: <code>192.168.1.39</code></span>
+          </p>
+        </div>
+      </div>
+
+      <div class="command-controls">
+        <div id="receiverStatus" class="status-pill offline" role="status" aria-live="polite" title="Checking PA receiver connection">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="receiverStatusText" class="status-text">Checking PA receiver...</span>
+        </div>
+
+        <label class="volume-control" title="PA Amplifier Volume on 192.168.1.39">
+          <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M3 8h3.5L11 4.5v11L6.5 12H3V8Z" />
+            <path d="M14 7.2a4.2 4.2 0 0 1 0 5.6" />
+            <path d="M16.2 5a7.2 7.2 0 0 1 0 10" />
+          </svg>
+          <span class="vol-label">Vol</span>
+          <input id="volumeSlider" type="range" min="0" max="100" value="85" aria-label="PA Amplifier Volume" />
+          <span id="volumeValue" class="vol-value">85%</span>
+        </label>
+
+        <div class="utility-actions">
+          <button id="rescanBtn" class="btn btn-bar" type="button" title="Rescan E:\PAGING for new audio files">
+            <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M16.5 10a6.5 6.5 0 1 1-1.7-4.4" />
+              <path d="M16.5 3.5v3.3h-3.3" />
+            </svg>
+            <span>Rescan</span>
+          </button>
+          <button id="openUploadBtn" class="btn btn-bar" type="button" title="Upload a new audio clip to E:\PAGING">
+            <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M10 13V4.5" />
+              <path d="M6.5 8 10 4.5 13.5 8" />
+              <path d="M4 14.5v1.5h12v-1.5" />
+            </svg>
+            <span>Upload Clip</span>
+          </button>
+          <button id="stopAllBtn" class="btn btn-stop" type="button" title="Stop current PA playback and clear queue">
+            <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+              <rect x="5" y="5" width="10" height="10" rx="1.5" fill="currentColor" stroke="none" />
+            </svg>
+            <span>Stop All</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div id="compactLiveBar" class="compact-live-bar" aria-label="Live PA Summary">
+    <div class="compact-live-info">
+      <span id="compactLiveDot" class="compact-dot offline" aria-hidden="true"></span>
+      <span id="compactLiveText" class="compact-live-text">PA Ready</span>
+      <span id="compactQueuePill" class="badge badge-neutral hidden">0 queued</span>
+    </div>
+    <div class="compact-live-actions">
+      <button id="compactNextBtn" class="btn btn-primary btn-compact-next hidden" type="button" title="Skip current song and play next in queue">
+        <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+          <polygon points="4.5,5 12,10 4.5,15" fill="currentColor" stroke="none" />
+          <path d="M14.5 5v10" />
+        </svg>
+        <span>Next</span>
+      </button>
+      <button id="compactStopCurrentBtn" class="btn btn-secondary btn-compact-stop-track hidden" type="button" title="Stop current song only — keeps Up Next Queue intact">
+        <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+          <rect x="5" y="5" width="10" height="10" rx="1.5" fill="currentColor" stroke="none" />
+        </svg>
+        <span>Stop Track</span>
+      </button>
+      <a href="#liveStatusRail" class="btn btn-secondary btn-compact-link">Status</a>
+      <button id="compactStopBtn" class="btn btn-stop btn-compact-stop" type="button" title="Stop PA playback and clear entire queue">
+        <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+          <rect x="5" y="5" width="10" height="10" rx="1.5" fill="currentColor" stroke="none" />
+        </svg>
+        <span>Stop All</span>
+      </button>
+    </div>
+  </div>
+
+  <main class="workspace">
+    <div id="wsReconnectBanner" class="ws-alert hidden" role="alert">
+      <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+        <path d="M10 3.2 17.5 16H2.5L10 3.2Z" />
+        <path d="M10 8v3.6" />
+        <circle cx="10" cy="14" r="0.6" fill="currentColor" stroke="none" />
+      </svg>
+      <span>Live sync paused — reconnecting to the paging server...</span>
+    </div>
+
+    <div id="offlineAlert" class="offline-alert hidden" role="alert">
+      <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+        <circle cx="10" cy="10" r="7" />
+        <path d="M10 6.5v4.2" />
+        <circle cx="10" cy="13.5" r="0.6" fill="currentColor" stroke="none" />
+      </svg>
+      <div>
+        <strong>PA Receiver Offline (192.168.1.39)</strong>
+        <p>Live PA dispatch is locked until the amplifier agent reconnects. Local Preview remains available.</p>
+      </div>
+    </div>
+
+    <section class="dispatch-directory" aria-label="Paging Audio Directory">
+      <section id="emergencyZone" class="emergency-bay hidden" aria-labelledby="emergencyHeading">
+        <div class="emergency-bay-header">
+          <div class="emergency-bay-title">
+            <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M10 3.2 17.5 16H2.5L10 3.2Z" />
+              <path d="M10 8v3.6" />
+              <circle cx="10" cy="14" r="0.6" fill="currentColor" stroke="none" />
+            </svg>
+            <h2 id="emergencyHeading">Emergency &amp; Code Alerts</h2>
+          </div>
+          <span id="emergencyCountBadge" class="bay-count">0</span>
+        </div>
+        <div id="emergencyGrid" class="emergency-grid"></div>
+      </section>
+
+      <section class="directory-sheet" aria-labelledby="directoryHeading">
+        <div class="directory-header">
+          <div class="directory-title-row">
+            <h2 id="directoryHeading">Announcement Directory</h2>
+            <span class="track-count" id="trackCount">0 clips</span>
+          </div>
+
+          <div class="search-wrap">
+            <svg class="icon search-icon" viewBox="0 0 20 20" aria-hidden="true">
+              <circle cx="9" cy="9" r="5.5" />
+              <path d="m13.2 13.2 3.3 3.3" />
+            </svg>
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="Search clips, wards, doctors, alerts..."
+              autocomplete="off"
+              aria-label="Search announcements"
+            />
+            <button id="clearSearchBtn" class="btn-icon search-clear hidden" type="button" aria-label="Clear search" title="Clear search">
+              <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M5.5 5.5 14.5 14.5" />
+                <path d="M14.5 5.5 5.5 14.5" />
+              </svg>
+            </button>
+            <kbd id="searchShortcutHint" class="shortcut-hint" aria-hidden="true">/</kbd>
+          </div>
+        </div>
+
+        <div id="categoryBar" class="category-bar" role="tablist" aria-label="Audio Categories"></div>
+
+        <div class="directory-columns-head" aria-hidden="true">
+          <span>Announcement &amp; Category</span>
+          <span class="col-actions-head">
+            <span class="col-safe">Local Preview</span>
+            <span class="col-pa">Live PA Dispatch</span>
+          </span>
+        </div>
+
+        <div id="trackGrid" class="track-list" role="region" aria-live="polite"></div>
+      </section>
+    </section>
+
+    <aside id="liveStatusRail" class="dispatch-rail" aria-label="Live PA Status and Queue">
+      <section class="rail-panel" aria-labelledby="nowPlayingHeading">
+        <div class="rail-panel-header">
+          <h2 id="nowPlayingHeading">Now Playing on PA</h2>
+          <span id="playStateBadge" class="badge badge-idle">IDLE</span>
+        </div>
+        <div class="rail-panel-body">
+          <div id="nowPlayingBox" class="now-playing-empty">
+            Ready. Select an announcement to play on <code>192.168.1.39</code>.
+          </div>
+        </div>
+      </section>
+
+      <section class="rail-panel" aria-labelledby="queueHeading">
+        <div class="rail-panel-header">
+          <h2 id="queueHeading">Up Next Queue</h2>
+          <span id="queueCountBadge" class="badge badge-neutral">0</span>
+        </div>
+        <div class="rail-panel-body">
+          <ul id="queueList" class="queue-list">
+            <li class="muted-empty">Queue is empty.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="localPreviewCard" class="rail-panel preview-panel" aria-labelledby="previewHeading">
+        <div class="rail-panel-header">
+          <div class="preview-head-left">
+            <h2 id="previewHeading">Local Browser Preview</h2>
+            <span class="badge badge-local">LOCAL ONLY</span>
+          </div>
+          <button id="closePreviewBtn" class="btn-icon hidden" type="button" aria-label="Clear local preview" title="Clear preview">
+            <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M5.5 5.5 14.5 14.5" />
+              <path d="M14.5 5.5 5.5 14.5" />
+            </svg>
+          </button>
+        </div>
+        <div class="rail-panel-body">
+          <div id="previewEmptyMsg" class="muted-empty">Click Preview on any clip to audition safely on this workstation.</div>
+          <div id="previewPlayerWrap" class="hidden">
+            <div id="previewTitle" class="preview-title"></div>
+            <audio id="previewAudio" controls></audio>
+            <div class="preview-footer">
+              <span class="preview-note">Plays on this PC only — not broadcast on PA</span>
+              <button id="previewSendPaBtn" class="btn btn-primary btn-sm" type="button">
+                <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+                  <polygon points="6,4.5 16,10 6,15.5" fill="currentColor" stroke="none" />
+                </svg>
+                <span>Play on PA</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="rail-panel" aria-labelledby="historyHeading">
+        <div class="rail-panel-header">
+          <h2 id="historyHeading">Recent Broadcasts</h2>
+        </div>
+        <div class="rail-panel-body">
+          <ul id="historyList" class="history-list">
+            <li class="muted-empty">No broadcasts yet this session.</li>
+          </ul>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <div id="uploadModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="uploadTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="uploadTitle">Upload Audio Clip to E:\PAGING</h3>
+        <button id="closeUploadBtn" class="btn-icon" type="button" aria-label="Close upload dialog">
+          <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M5.5 5.5 14.5 14.5" />
+            <path d="M14.5 5.5 5.5 14.5" />
+          </svg>
+        </button>
+      </div>
+      <form id="uploadForm" class="modal-body">
+        <div id="uploadError" class="modal-error hidden" role="alert"></div>
+        <label class="field">
+          <span>Category Folder</span>
+          <select id="uploadCategory" name="category"></select>
+        </label>
+        <label class="field">
+          <span>Audio File</span>
+          <input id="uploadFile" name="file" type="file" accept=".mp3,.wav,.ogg,.m4a,.flac" required />
+          <span class="field-hint">Supported: .mp3, .wav, .ogg, .m4a, .flac. Existing filenames in the same folder will not be overwritten.</span>
+        </label>
+        <div class="modal-actions">
+          <button id="cancelUploadBtn" class="btn btn-secondary" type="button">Cancel</button>
+          <button id="submitUploadBtn" class="btn btn-primary" type="submit">Upload Clip</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/static/app.js?v=3"></script>
+</body>
+</html>
